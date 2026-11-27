@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상상 공방 회로기판</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbit&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+/* 시안 2: 초록 회로기판. 작품 하나하나가 기판 위 칩이고, 의뢰하기는 전원 스위치 */
+:root {
+  --mask: #0e3a2b;
+  --mask-deep: #0a2a1f;
+  --copper: #c8a24a;
+  --silk: #e9efe8;
+  --led: #ff5a3c;
+  --dim: #7fa292;
+  --display-font: "Orbit", "Malgun Gothic", sans-serif;
+  --mono-font: "Nanum Gothic Coding", "Consolas", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--silk); font-family: var(--mono-font); word-break: keep-all;
+  background-color: var(--mask);
+  /* 기판 위 구리 배선을 흐릿하게 깔아 둠 */
+  background-image:
+    linear-gradient(90deg, rgba(200,162,74,0.10) 1px, transparent 1px),
+    linear-gradient(rgba(200,162,74,0.10) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.board { max-width: 1040px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.silkscreen { font-size: 12px; color: var(--dim); letter-spacing: 0.12em; }
+.top { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; border: 2px solid var(--copper); padding: 24px; position: relative; }
+.top::before, .top::after { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--copper); background: var(--mask-deep); }
+.top::before { top: 8px; left: 8px; } .top::after { top: 8px; right: 8px; }
+h1 { font-family: var(--display-font); font-weight: 400; font-size: clamp(40px, 9vw, 84px); margin: 14px 0 18px; line-height: 1.15; }
+.top p { margin: 0; color: var(--dim); max-width: 46ch; line-height: 1.6; }
+.switch { display: grid; gap: 8px; justify-items: center; text-decoration: none; color: var(--silk); }
+.switch-body { width: 112px; height: 56px; border-radius: 28px; background: var(--mask-deep); border: 2px solid var(--copper); position: relative; }
+.switch-body::after { content: ""; position: absolute; top: 6px; left: 6px; width: 40px; height: 40px; border-radius: 50%; background: var(--silk); transition: left 0.2s; }
+.switch:hover .switch-body::after, .switch:focus-visible .switch-body::after { left: 62px; background: var(--led); box-shadow: 0 0 16px var(--led); }
+.switch:focus-visible { outline: 2px dashed var(--copper); outline-offset: 6px; }
+.switch b { font-family: var(--display-font); font-weight: 400; font-size: 18px; }
+.rules { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--dim); }
+.rules li::before { content: "▸ "; color: var(--copper); }
+.bus { display: flex; flex-wrap: wrap; gap: 8px; margin: 40px 0 16px; align-items: center; }
+.bus span { color: var(--dim); font-size: 12px; margin-right: 6px; }
+.bus button { font: inherit; font-size: 13px; color: var(--silk); background: transparent; border: 1px solid var(--dim); padding: 5px 12px; cursor: pointer; }
+.bus button.on { border-color: var(--copper); color: var(--copper); }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px 20px; }
+.chip { position: relative; background: #151515; color: #d8d8d8; padding: 16px 14px 14px; min-width: 0; }
+/* 칩 위아래로 핀 다리를 그림 */
+.chip::before, .chip::after { content: ""; position: absolute; left: 10px; right: 10px; height: 8px; background: repeating-linear-gradient(90deg, var(--copper) 0 6px, transparent 6px 14px); }
+.chip::before { top: -8px; } .chip::after { bottom: -8px; }
+.chip .ref { font-size: 11px; color: var(--copper); letter-spacing: 0.1em; }
+.chip h3 { font-family: var(--display-font); font-weight: 400; font-size: 17px; margin: 4px 0 6px; color: #f2f2f2; }
+.chip p { margin: 0; font-size: 12.5px; line-height: 1.55; color: #9a9a9a; }
+.chip a { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--led); }
+.foot { margin-top: 48px; font-size: 12px; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.foot a { color: var(--copper); }
+@media (max-width: 600px) { .top { grid-template-columns: 1fr; } .switch { justify-items: start; } }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="top">
+    <div>
+      <div class="silkscreen">SANGSANG-GONGBANG · REV 1.0 · 2026-11</div>
+      <h1>상상 공방</h1>
+      <p>머릿속에만 있던 아이디어를 넣으면, 돌아가는 프로그램이 나오는 기판. 의뢰비는 받지 않음.</p>
+      <ul class="rules">
+        <li>입력: 게임, 웹페이지, 작은 도구</li>
+        <li>차단: 숙제 대행, 남을 놀리는 것</li>
+        <li>동시 처리: 3건</li>
+      </ul>
+    </div>
+    <a class="switch" id="request" href="#"><span class="switch-body"></span><b>의뢰하기</b><span class="silkscreen">SW1 · PWR</span></a>
+  </div>
+
+  <div class="bus" id="bus"><span>BUS SELECT</span></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="foot"><span>작품은 계속 납땜 중</span><a id="all-repos" href="#">GitHub 저장소 전체 →</a></div>
+</div>
+<script src="../projects.js"></script>
+<script>
+document.getElementById("request").href = REQUEST_FORM;
+document.getElementById("all-repos").href = GITHUB_ALL;
+let chosen = "ALL";
+const groups = ["ALL", ...new Set(projects.map((project) => project.category))];
+const prefix = { AI: "U", Data: "D", Game: "G", Security: "S", Web: "W" };
+
+function drawChips() {
+  const chips = document.getElementById("chips");
+  chips.innerHTML = "";
+  const counters = {};
+  for (const project of projects) {
+    counters[project.category] = (counters[project.category] || 0) + 1;
+    if (chosen !== "ALL" && project.category !== chosen) continue;
+    const chip = document.createElement("article");
+    chip.className = "chip";
+    chip.innerHTML = `<div class="ref">${prefix[project.category]}${counters[project.category]} · ${project.category}</div><h3>${project.title}</h3><p>${project.description || "사양서 작성 중"}</p>${project.link ? `<a href="${project.link}" target="_blank" rel="noopener">GitHub →</a>` : ""}`;
+    chips.append(chip);
+  }
+}
+
+function drawBus() {
+  const bus = document.getElementById("bus");
+  bus.querySelectorAll("button").forEach((button) => button.remove());
+  for (const group of groups) {
+    const button = document.createElement("button");
+    button.textContent = group;
+    button.className = group === chosen ? "on" : "";
+    button.onclick = () => { chosen = group; drawBus(); drawChips(); };
+    bus.append(button);
+  }
+}
+
+drawBus();
+drawChips();
+</script>
+</body>
+</html>

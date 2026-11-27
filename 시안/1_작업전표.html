@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상상 공방 작업 전표</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+/* 시안 1: 공방 접수 전표. 먹지로 베낀 파란 양식지 위에 빨간 접수 도장 */
+:root {
+  --paper: #e9eef3;
+  --sheet: #f6f8fa;
+  --ink: #17283b;
+  --form-line: #8ea3b9;
+  --stamp: #c42f3a;
+  --faint: #5d7189;
+  --body-font: "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+  --field-font: "Nanum Gothic Coding", "Consolas", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body-font); line-height: 1.55; word-break: keep-all; }
+.sheet { max-width: 920px; margin: 32px auto; padding-block: 28px 40px; padding-left: max(16px, 4vw); padding-right: max(16px, 4vw); background: var(--sheet); border: 1px solid var(--form-line); }
+.form-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 3px double var(--form-line); padding-bottom: 14px; }
+.form-number { font-family: var(--field-font); font-size: 13px; color: var(--faint); }
+h1 { margin: 4px 0 0; font-size: clamp(30px, 6vw, 46px); letter-spacing: -0.02em; }
+h1 small { display: block; font-size: 15px; font-weight: 400; color: var(--faint); letter-spacing: 0; }
+.stamp { flex: none; width: 104px; height: 104px; border: 3px solid var(--stamp); border-radius: 50%; color: var(--stamp); display: grid; place-items: center; text-align: center; font-weight: 700; transform: rotate(-12deg); line-height: 1.15; opacity: 0.88; }
+.stamp span { font-size: 26px; display: block; }
+.fields { display: grid; grid-template-columns: 140px 1fr; border: 1px solid var(--form-line); margin-top: 20px; }
+.fields dt, .fields dd { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--form-line); }
+.fields dt { background: #dfe6ee; font-size: 14px; font-weight: 600; border-right: 1px solid var(--form-line); }
+.fields dd { font-family: var(--field-font); font-size: 15px; }
+.fields dt:last-of-type, .fields dd:last-of-type { border-bottom: 0; }
+.submit { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 12px 22px; background: var(--ink); color: var(--sheet); font-weight: 700; text-decoration: none; border: 0; }
+.submit:hover, .submit:focus-visible { background: var(--stamp); outline: none; }
+h2 { margin: 40px 0 10px; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h2 a { font-size: 14px; font-weight: 400; color: var(--faint); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--form-line); width: fit-content; max-width: 100%; }
+.tabs button { font: inherit; font-family: var(--field-font); font-size: 13px; padding: 6px 14px; background: transparent; color: var(--ink); border: 0; border-right: 1px solid var(--form-line); cursor: pointer; }
+.tabs button:last-child { border-right: 0; }
+.tabs button.on { background: var(--ink); color: var(--sheet); }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+th { text-align: left; font-weight: 600; background: #dfe6ee; }
+th, td { padding: 9px 10px; border: 1px solid var(--form-line); vertical-align: top; }
+td.number, td.kind { font-family: var(--field-font); white-space: nowrap; }
+td.description { color: var(--faint); }
+td a { color: var(--stamp); font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) {
+  .fields { grid-template-columns: 1fr; }
+  .fields dt { border-right: 0; border-bottom: 0; padding-bottom: 2px; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { border: 1px solid var(--form-line); margin-bottom: 8px; padding: 8px 10px; }
+  td { border: 0; padding: 2px 0; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="form-head">
+    <div>
+      <div class="form-number">상상 공방 양식 제1호 · 무료</div>
+      <h1>작업 의뢰 전표<small>그냥 지나간 생각을 받아서 돌아가는 프로그램으로 돌려드립니다.</small></h1>
+    </div>
+    <div class="stamp"><div><span>접수중</span>상상 공방</div></div>
+  </header>
+
+  <dl class="fields">
+    <dt>받는 것</dt><dd>게임, 웹페이지, 생활에 필요한 작은 도구</dd>
+    <dt>안 받는 것</dt><dd>숙제·수행평가 대행, 누굴 놀리는 것, 남의 정보 몰래 모으기</dd>
+    <dt>한 번에</dt><dd>3건까지, 들어온 순서대로</dd>
+    <dt>진행</dt><dd>의뢰서 → 같이 정하기 → 첫 버전 써 보기 → 고쳐서 완성</dd>
+  </dl>
+  <a class="submit" id="request" href="#">의뢰서 작성하러 가기 →</a>
+
+  <h2>지난 작업 기록 <a id="all-repos" href="#">GitHub 저장소 전체</a></h2>
+  <div class="tabs" id="tabs"></div>
+  <table>
+    <thead><tr><th>번호</th><th>분야</th><th>작품</th><th>내용</th><th>기록</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script src="../projects.js"></script>
+<script>
+document.getElementById("request").href = REQUEST_FORM;
+document.getElementById("all-repos").href = GITHUB_ALL;
+let chosen = "전체";
+const kinds = ["전체", ...new Set(projects.map((project) => project.category))];
+
+function drawRows() {
+  const rows = document.getElementById("rows");
+  rows.innerHTML = "";
+  projects.forEach((project, index) => {
+    if (chosen !== "전체" && project.category !== chosen) return;
+    const row = document.createElement("tr");
+    const number = String(index + 1).padStart(3, "0");
+    row.innerHTML = `<td class="number">No.${number}</td><td class="kind">${project.category}</td><td>${project.title}</td><td class="description">${project.description || "기록 정리 중"}</td><td>${project.link ? `<a href="${project.link}" target="_blank" rel="noopener">GitHub</a>` : ""}</td>`;
+    rows.append(row);
+  });
+}
+
+function drawTabs() {
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  for (const kind of kinds) {
+    const button = document.createElement("button");
+    button.textContent = kind;
+    button.className = kind === chosen ? "on" : "";
+    button.onclick = () => { chosen = kind; drawTabs(); drawRows(); };
+    tabs.append(button);
+  }
+}
+
+drawTabs();
+drawRows();
+</script>
+</body>
+</html>

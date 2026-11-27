@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상상 공방 터미널</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+/* 시안 6: 오래된 호박색 모니터. 명령어를 치듯 공방을 둘러봄 */
+:root {
+  --screen: #10141f;
+  --amber: #ffb547;
+  --amber-dim: #a5773a;
+  --amber-faint: #4a3a22;
+  --white: #f3e9d6;
+  --mono-font: "Nanum Gothic Coding", "Consolas", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--screen); color: var(--amber); font-family: var(--mono-font); font-size: 15px; line-height: 1.7; word-break: keep-all; }
+/* 화면에 흐린 주사선을 깔아서 옛날 모니터 느낌을 냄 */
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,0.18) 2px 3px); }
+.term { max-width: 900px; margin: 0 auto; padding-block: 36px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.prompt { color: var(--amber-dim); }
+.prompt b { color: var(--amber); font-weight: 400; }
+.logo { font-family: var(--mono-font); font-weight: 700; color: var(--amber); margin: 6px 0 4px; font-size: clamp(44px, 10vw, 80px); line-height: 1.1; text-shadow: 0 0 18px rgba(255, 181, 71, 0.35); }
+.out { margin: 0 0 20px; color: var(--white); }
+.out .dim { color: var(--amber-dim); }
+.run { display: inline-block; color: var(--screen); background: var(--amber); padding: 2px 12px; text-decoration: none; font-weight: 700; }
+.run:hover, .run:focus-visible { background: var(--white); outline: none; }
+.cursor { display: inline-block; width: 9px; height: 1.1em; background: var(--amber); vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+.flags { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 14px; }
+.flags button { font: inherit; color: var(--amber-dim); background: none; border: 0; padding: 0; cursor: pointer; }
+.flags button.on { color: var(--screen); background: var(--amber); padding: 0 6px; }
+.flags button:focus-visible { outline: 1px dashed var(--amber); }
+.listing { display: grid; gap: 12px; margin-bottom: 20px; }
+.entry { display: grid; grid-template-columns: 92px 1fr; gap: 12px; min-width: 0; }
+.entry .kind { color: var(--amber-dim); }
+.entry .name { color: var(--white); }
+.entry .about { color: var(--amber-dim); font-size: 14px; }
+.entry a { color: var(--amber); }
+@media (max-width: 560px) { .entry { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+<div class="term">
+  <div class="prompt">guest@sangsang:~$ <b>cat 소개.txt</b></div>
+  <h1 class="logo">상상 공방_</h1>
+  <div class="out">
+    그냥 지나간 생각을 받아서 돌아가는 프로그램으로 바꿔 주는 무료 코딩 의뢰소.<br>
+    <span class="dim">받는 것: 게임, 웹페이지, 작은 도구 / 안 받는 것: 숙제 대행, 남 놀리기, 정보 몰래 모으기 / 동시에 3건</span>
+  </div>
+
+  <div class="prompt">guest@sangsang:~$ <b>./의뢰하기</b></div>
+  <div class="out"><a class="run" id="request" href="#">[ Enter ] 의뢰서 열기</a></div>
+
+  <div class="prompt">guest@sangsang:~$ <b>ls 작품/ --분야=<span id="current">전체</span></b></div>
+  <div class="flags" id="flags"></div>
+  <div class="listing" id="listing"></div>
+
+  <div class="prompt">guest@sangsang:~$ <b>open github</b></div>
+  <div class="out"><a id="all-repos" href="#" style="color: var(--amber)">github.com/StarCoder14</a></div>
+
+  <div class="prompt">guest@sangsang:~$ <span class="cursor"></span></div>
+</div>
+<script src="../projects.js"></script>
+<script>
+document.getElementById("request").href = REQUEST_FORM;
+document.getElementById("all-repos").href = GITHUB_ALL;
+let chosen = "전체";
+const kinds = ["전체", ...new Set(projects.map((project) => project.category))];
+
+function drawListing() {
+  const listing = document.getElementById("listing");
+  listing.innerHTML = "";
+  document.getElementById("current").textContent = chosen;
+  for (const project of projects) {
+    if (chosen !== "전체" && project.category !== chosen) continue;
+    const entry = document.createElement("div");
+    entry.className = "entry";
+    entry.innerHTML = `<span class="kind">${project.category}/</span><div><span class="name">${project.title}</span>${project.link ? ` <a href="${project.link}" target="_blank" rel="noopener">[github]</a>` : ""}<div class="about">${project.description || "# TODO: 소개 쓰기"}</div></div>`;
+    listing.append(entry);
+  }
+}
+
+function drawFlags() {
+  const flags = document.getElementById("flags");
+  flags.innerHTML = "";
+  for (const kind of kinds) {
+    const button = document.createElement("button");
+    button.textContent = `--${kind}`;
+    button.className = kind === chosen ? "on" : "";
+    button.onclick = () => { chosen = kind; drawFlags(); drawListing(); };
+    flags.append(button);
+  }
+}
+
+drawFlags();
+drawListing();
+</script>
+</body>
+</html>

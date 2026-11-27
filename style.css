@@ -186,6 +186,18 @@ h2 {
   font-size: 14px;
 }
 
+.card-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.works-note a {
+  color: var(--accent);
+}
+
 .works-note {
   margin: 20px 0 0;
   color: var(--soft-ink);

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상상 공방 포스터</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 시안 4: 학교 복도에 붙은 큰 글자 포스터. 파란 면 하나에 힘을 다 주고 나머지는 조용하게 */
+:root {
+  --blue: #1f3fd1;
+  --paper: #f4f4f1;
+  --ink: #121212;
+  --mute: #6b6b66;
+  --rule: #d6d6d0;
+  --display-font: "Black Han Sans", "Malgun Gothic", sans-serif;
+  --body-font: "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body-font); word-break: keep-all; }
+.band { background: var(--blue); color: var(--paper); }
+.band-inner { max-width: 1180px; margin: 0 auto; padding-block: 28px 36px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 1fr minmax(220px, 300px); gap: 24px; align-items: end; }
+.band small { font-size: 14px; letter-spacing: 0.06em; opacity: 0.85; }
+h1 { font-family: var(--display-font); font-weight: 400; font-size: clamp(88px, 22vw, 260px); line-height: 0.92; margin: 28px 0 0; letter-spacing: -0.04em; }
+.side { display: grid; gap: 14px; font-size: 15px; line-height: 1.6; }
+.side p { margin: 0; }
+.request { display: block; background: var(--paper); color: var(--blue); font-family: var(--display-font); font-size: 30px; text-decoration: none; padding: 12px 16px; text-align: left; }
+.request:hover, .request:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 32px; font-size: 14px; color: var(--mute); border-bottom: 2px solid var(--ink); padding-bottom: 28px; }
+.rules b { display: block; color: var(--ink); font-size: 15px; }
+.section { display: grid; grid-template-columns: 220px 1fr; gap: 24px; border-bottom: 1px solid var(--rule); padding: 22px 0; }
+.section h2 { margin: 0; font-family: var(--display-font); font-weight: 400; font-size: 44px; line-height: 1; color: var(--blue); }
+.section h2 span { display: block; font-family: var(--body-font); font-size: 13px; color: var(--mute); margin-top: 6px; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px 28px; min-width: 0; }
+.item h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+.item p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--mute); }
+.item a { font-size: 13px; color: var(--blue); font-weight: 600; }
+.end { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; font-size: 14px; color: var(--mute); }
+.end a { color: var(--blue); font-weight: 600; }
+@media (max-width: 720px) { .band-inner, .section { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="band"><div class="band-inner">
+  <div><small>무료 코딩 의뢰소 · 의뢰 받는 중</small><h1>상상<br>공방</h1></div>
+  <div class="side">
+    <p>그냥 지나간 생각, 붙잡아서 돌아가는 프로그램으로 만들어 드립니다.</p>
+    <a class="request" id="request" href="#">의뢰하기 →</a>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="rules">
+    <div><b>만드는 것</b>게임, 웹페이지, 생활에 필요한 작은 도구</div>
+    <div><b>안 만드는 것</b>숙제·수행평가 대행, 누굴 놀리는 것, 남의 정보 몰래 모으기</div>
+    <div><b>순서</b>의뢰서 → 같이 정하기 → 첫 버전 → 완성. 한 번에 3건</div>
+  </div>
+  <div id="sections"></div>
+  <div class="end"><span>작품은 계속 늘어납니다.</span><a id="all-repos" href="#">GitHub 저장소 전체 →</a></div>
+</main>
+<script src="../projects.js"></script>
+<script>
+document.getElementById("request").href = REQUEST_FORM;
+document.getElementById("all-repos").href = GITHUB_ALL;
+// 이 시안은 필터 대신 분야별로 큰 제목을 달아서 한눈에 훑게 함
+const sections = document.getElementById("sections");
+for (const category of new Set(projects.map((project) => project.category))) {
+  const members = projects.filter((project) => project.category === category);
+  const section = document.createElement("section");
+  section.className = "section";
+  section.innerHTML = `<h2>${category}<span>${members.length}개</span></h2><div class="items">${members.map((project) => `<div class="item"><h3>${project.title}</h3><p>${project.description || "소개 준비 중"}</p>${project.link ? `<a href="${project.link}" target="_blank" rel="noopener">GitHub →</a>` : ""}</div>`).join("")}</div>`;
+  sections.append(section);
+}
+</script>
+</body>
+</html>

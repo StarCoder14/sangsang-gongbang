@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상상 공방 아이디어 노트</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* 시안 3: 모눈 노트. 흘려 쓴 아이디어에 줄을 긋고 "만들었다"로 바꿔 적는 느낌 */
+:root {
+  --paper: #fcfcf8;
+  --grid: #dde6f0;
+  --margin-line: #e48a8a;
+  --pen: #2443a8;
+  --pencil: #5c6270;
+  --marker: #fff1a6;
+  --hand-font: "Gaegu", "Malgun Gothic", cursive;
+  --body-font: "Gowun Dodum", "Malgun Gothic", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--pencil); font-family: var(--body-font); word-break: keep-all;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.page { max-width: 860px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); position: relative; }
+.page::before { content: ""; position: absolute; top: 0; bottom: 0; left: max(8px, calc(env(safe-area-inset-left, 0px) + 8px)); width: 2px; background: var(--margin-line); opacity: 0.7; }
+.inner { padding-left: 28px; }
+.date { font-family: var(--hand-font); font-size: 20px; color: var(--pencil); }
+h1 { font-family: var(--hand-font); font-weight: 700; font-size: clamp(56px, 13vw, 104px); color: var(--pen); margin: 0; line-height: 1; transform: rotate(-2deg); transform-origin: left; }
+.scribble { font-family: var(--hand-font); font-size: clamp(22px, 4.5vw, 30px); line-height: 1.4; margin: 18px 0 0; color: var(--pen); }
+.scribble s { color: var(--pencil); text-decoration-color: var(--margin-line); text-decoration-thickness: 3px; }
+.scribble mark { background: linear-gradient(transparent 55%, var(--marker) 55%); color: inherit; }
+.request { display: inline-block; margin-top: 22px; font-family: var(--hand-font); font-size: 28px; font-weight: 700; color: var(--pen); text-decoration: none; border: 3px solid var(--pen); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; padding: 6px 26px; transform: rotate(1deg); }
+.request:hover, .request:focus-visible { background: var(--marker); outline: none; }
+.notes { font-size: 15px; line-height: 1.9; margin: 18px 0 0; padding-left: 18px; }
+h2 { font-family: var(--hand-font); font-size: 34px; color: var(--pen); margin: 48px 0 6px; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--hand-font); font-size: 21px; }
+.pick button { font: inherit; background: none; border: 0; color: var(--pencil); cursor: pointer; padding: 0 2px; }
+.pick button.on { color: var(--pen); background: linear-gradient(transparent 55%, var(--marker) 55%); }
+.list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+.list li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; min-width: 0; }
+/* 체크 표시는 손으로 그린 네모 안에 V */
+.box { width: 20px; height: 20px; border: 2px solid var(--pen); border-radius: 3px 5px 3px 6px; margin-top: 4px; position: relative; }
+.box::after { content: ""; position: absolute; left: 5px; top: 0; width: 6px; height: 12px; border: solid var(--pen); border-width: 0 3px 3px 0; transform: rotate(40deg); }
+.list h3 { margin: 0; font-family: var(--hand-font); font-size: 24px; color: var(--pen); font-weight: 700; }
+.list h3 small { font-size: 16px; color: var(--pencil); font-weight: 400; margin-left: 6px; }
+.list p { margin: 0; font-size: 14.5px; line-height: 1.7; }
+.list a { font-family: var(--hand-font); font-size: 19px; color: var(--margin-line); }
+.end { margin-top: 40px; font-family: var(--hand-font); font-size: 20px; }
+.end a { color: var(--pen); }
+</style>
+</head>
+<body>
+<div class="page"><div class="inner">
+  <div class="date">2026. 11. 27 (금)</div>
+  <h1>상상 공방</h1>
+  <p class="scribble"><s>이런 게 있으면 좋겠다…</s> → <mark>그럼 만들면 되지.</mark></p>
+  <a class="request" id="request" href="#">의뢰서 쓰러 가기</a>
+  <ul class="notes">
+    <li>공짜. 게임, 웹페이지, 생활에 필요한 작은 도구 다 됨.</li>
+    <li>숙제 대신 해 주기, 누굴 놀리는 거, 남의 정보 몰래 모으기는 안 함.</li>
+    <li>한 번에 3개까지. 들어온 순서대로.</li>
+  </ul>
+
+  <h2>그동안 만든 것들</h2>
+  <div class="pick" id="pick"></div>
+  <ul class="list" id="list"></ul>
+  <p class="end">계속 채우는 중. <a id="all-repos" href="#">GitHub 전체 보기</a></p>
+</div></div>
+<script src="../projects.js"></script>
+<script>
+document.getElementById("request").href = REQUEST_FORM;
+document.getElementById("all-repos").href = GITHUB_ALL;
+let chosen = "전부";
+const kinds = ["전부", ...new Set(projects.map((project) => project.category))];
+
+function drawList() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  for (const project of projects) {
+    if (chosen !== "전부" && project.category !== chosen) continue;
+    const item = document.createElement("li");
+    item.innerHTML = `<span class="box"></span><div><h3>${project.title}<small>${project.category}</small></h3><p>${project.description || "설명은 나중에 적을 예정"}</p>${project.link ? `<a href="${project.link}" target="_blank" rel="noopener">코드 보기 →</a>` : ""}</div>`;
+    list.append(item);
+  }
+}
+
+function drawPick() {
+  const pick = document.getElementById("pick");
+  pick.innerHTML = "";
+  for (const kind of kinds) {
+    const button = document.createElement("button");
+    button.textContent = kind;
+    button.className = kind === chosen ? "on" : "";
+    button.onclick = () => { chosen = kind; drawPick(); drawList(); };
+    pick.append(button);
+  }
+}
+
+drawPick();
+drawList();
+</script>
+</body>
+</html>
