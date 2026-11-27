@@ -51,6 +51,11 @@ body {
 .tag a { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
 .end { margin-top: 40px; text-align: right; }
 .end a { background: var(--ink); color: var(--tag); padding: 8px 14px; text-decoration: none; font-size: 14px; }
+.notice .period { background: var(--ink); color: var(--safety); font-weight: 600; }
+/* 운영이 끝나면 노랑 대신 회색 줄무늬로 바꾸고 못 누르게 함 */
+.hazard.closed { background: repeating-linear-gradient(-45deg, #9a8f7d 0 14px, var(--ink) 14px 28px); cursor: default; }
+.hazard.closed span { background: #9a8f7d; }
+.fine { margin: 48px 0 0; font-size: 12px; line-height: 1.7; color: #3d2c1a; background: rgba(243, 230, 196, 0.6); padding: 10px 14px; }
 @media (max-width: 640px) { .sign { grid-template-columns: 1fr; } .hazard { justify-self: start; } }
 </style>
 </head>
@@ -61,17 +66,29 @@ body {
     <a class="hazard" id="request" href="#"><span>의뢰하기</span></a>
   </div>
   <div class="notice">
+    <span class="period">운영 기간 2026.12.13 ~ 12.31</span>
     <span>만드는 것: 게임, 웹페이지, 작은 도구</span>
-    <span>안 만드는 것: 숙제 대행, 남 놀리기, 정보 몰래 모으기</span>
     <span>한 번에 3건</span>
   </div>
   <div class="drawers" id="drawers"></div>
   <div class="tags" id="tags"></div>
   <div class="end"><a id="all-repos" href="#">GitHub 저장소 전체 보기</a></div>
+  <p class="fine">숙제 대행, 저격글, 비방 프로그램은 만들지 않습니다.<br>만들어 드린 프로그램을 잘못 써서 생기는 문제의 책임은 전적으로 사용한 사람에게 있습니다.</p>
 </div>
 <script src="projects.js"></script>
 <script>
-document.getElementById("request").href = REQUEST_FORM;
+const requestSign = document.getElementById("request");
+// 문집은 내년에도 읽히니까, 날짜를 보고 운영이 끝났으면 의뢰 버튼을 닫음. 한국 시간 기준임
+const closingTime = new Date("2027-01-01T00:00:00+09:00");
+const isOpen = new Date() < closingTime;
+if (isOpen) {
+  requestSign.href = REQUEST_FORM;
+} else {
+  requestSign.removeAttribute("href");
+  requestSign.classList.add("closed");
+  requestSign.querySelector("span").textContent = "운영 종료";
+  document.querySelector(".notice .period").textContent = "운영 종료 (2026.12.13 ~ 12.31)";
+}
 document.getElementById("all-repos").href = GITHUB_ALL;
 let chosen = "전체";
 const drawers = ["전체", ...new Set(projects.map((project) => project.category))];
